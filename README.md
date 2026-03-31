@@ -4,7 +4,7 @@ This project is a web-based application developed as part of a fuzzy logic cours
 
 - **Tech Stack**
 
-  Built using HTML and PHP.
+  Built using HTML, CSS, and JavaScript.
 
 - **How It Works:**
 
