@@ -1,0 +1,262 @@
+<!-- Alifya Fatimah Ariyanto -->
+<!-- Alifya Aisyah Ariyanto -->
+<?php
+	session_start();
+	$_SESSION["Pesan"]="";
+?>
+<!DOCTYPE html>
+<html>
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<style>
+.button1 {
+  background-color: white; 
+  color: black; 
+  border: 2px solid teal;
+  border-radius: 12px;
+  padding: 12px 28px;
+}
+
+.button1:hover {
+  background-color: teal;
+  color: white;
+}
+body{
+  font-family: "w3-container w3-monospace";
+}
+
+</style>
+<head>
+<title >Tugas Fuzzy</title>
+</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/components/core.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/md5.js"></script>
+<body>
+	<div class="w3-container w3-margin">
+		<center>
+		  <div class="w3-panel w3-teal">
+			<h1 style="color:white;"><b>Pemberian Beasiswa</b></h1>
+		  </div>
+		</center>
+		<p for="fname"><br>Nama:</label>
+		<input type="text" id="myName" ><br><br>
+		<p for="fname">Nilai:</label>
+		<input type="text" id="myText" ><br><br>
+		<p for="fname">Jumlah Prestasi:</label>
+		<input type="text" id="myText2" ><br><br>
+		<p for="fname">Gaji Orangtua(dalam Juta):</label>
+		<input type="text" id="myText3" ><br><br><br>
+		<button class="button button1" onclick="myFunction()">Proses</button>
+		<div style="border:1px">
+			<br><p style="font:20px normal" id="demo"></p>
+		</div>
+	</div>
+<script>
+let txt = "";
+function myFunction() {
+  var n = document.getElementById("myName").value;
+  var x = document.getElementById("myText").value;//mendapatkan input
+  var y = document.getElementById("myText2").value;//mendapatkan input
+  var z = document.getElementById("myText3").value;//mendapatkan input
+
+  document.getElementById("demo").innerHTML = n + " " + mainfuzzy(x,y,z);
+ }
+function print(x, y, z) {
+  txt = txt + mainfuzzy(x,y,z) + "<br>";
+}
+// Fungsi keanggotaan untuk Nilai
+function nilai(x) {
+    var cukup = 0;
+    if (x >= 75 && x <= 80) {
+        cukup = 1;
+    } else if (x > 80 && x < 85) {
+        cukup = (85 - x) / 5;
+    } else {
+        cukup = 0;
+    }
+
+    var baik = 0;
+    if (x > 80 && x < 85) {
+        baik = (x - 80) / 5;
+    } else if (x >= 85 && x <= 100) {
+        baik = 1;
+    } else {
+        baik = 0;
+    }
+
+    var sangatbaik = 0;
+    if (x > 90 && x < 95) {
+        sangatbaik = (x - 90) / 5;
+    } else if (x >= 95) {
+        sangatbaik = 1;
+    } else {
+        sangatbaik = 0;
+    }
+
+    return [cukup, baik, sangatbaik];
+}
+
+// Fungsi keanggotaan untuk Prestasi
+function prestasi(x) {
+    var sedikit = 0;
+    if (x > 0 && x <= 2) {
+        sedikit = 1;
+    } else if (x > 2 && x < 4) {
+        sedikit = (4 - x) / 2;
+    } else {
+        sedikit = 0;
+    }
+
+    var banyak = 0;
+    if (x > 2 && x < 4) {
+        banyak = (x - 2) / 2;
+    } else if (x >= 4) {
+        banyak = 1;
+    } else {
+        banyak = 0;
+    }
+
+    return [sedikit, banyak];
+}
+
+// Fungsi keanggotaan untuk Gaji Orangtua
+function gajiortu(x) {
+    var kecil = 0;
+    if (x > 0 && x <= 2) {
+        kecil = 1;
+    } else if (x > 2 && x < 3) {
+        kecil = (3 - x) / 1;
+    } else {
+        kecil = 0;
+    }
+
+    var sedang = 0;
+    if (x >= 2 && x < 3) {
+        sedang = (x - 2) / 1;
+    } else if (x > 5 && x < 6) {
+        sedang = (6 - x) / 1;
+    } else if (x >= 3 && x <= 5) {
+        sedang = 1;
+    } else {
+        sedang = 0;
+    }
+
+    var besar = 0;
+    if (x > 5 && x < 6) {
+        besar = (x - 5) / 1;
+    } else if (x >= 6) {
+        besar = 1;
+    } else {
+        besar = 0;
+    }
+
+    return [kecil, sedang, besar];
+}
+function fuzzyRuleMin(nilai, prestasi, gajiortu) {
+  const min = Math.min; // Alias untuk mempermudah penggunaan fungsi min
+  
+  const arrRules = [
+    // Nilai cukup, prestasi sedikit, gaji ortu kecil
+    ["Layak", min(nilai[0], prestasi[0], gajiortu[0])],
+    // Nilai cukup, prestasi sedikit, gaji ortu sedang
+    ["Tidak Layak", min(nilai[0], prestasi[0], gajiortu[1])],
+    // Nilai cukup, prestasi sedikit, gaji ortu besar
+    ["Tidak Layak", min(nilai[0], prestasi[0], gajiortu[2])],
+
+    // Nilai cukup, prestasi banyak, gaji ortu kecil
+    ["Layak", min(nilai[0], prestasi[1], gajiortu[0])],
+    // Nilai cukup, prestasi banyak, gaji ortu sedang
+    ["Layak", min(nilai[0], prestasi[1], gajiortu[1])],
+    // Nilai cukup, prestasi banyak, gaji ortu besar
+    ["Tidak Layak", min(nilai[0], prestasi[1], gajiortu[2])],
+
+    // Nilai baik, prestasi sedikit, gaji ortu kecil
+    ["Layak", min(nilai[1], prestasi[0], gajiortu[0])],
+    // Nilai baik, prestasi sedikit, gaji ortu sedang
+    ["Tidak Layak", min(nilai[1], prestasi[0], gajiortu[1])],
+    // Nilai baik, prestasi sedikit, gaji ortu besar
+    ["Tidak Layak", min(nilai[1], prestasi[0], gajiortu[2])],
+
+    // Nilai baik, prestasi banyak, gaji ortu kecil
+    ["Layak", min(nilai[1], prestasi[1], gajiortu[0])],
+    // Nilai baik, prestasi banyak, gaji ortu sedang
+    ["Tidak Layak", min(nilai[1], prestasi[1], gajiortu[1])],
+    // Nilai baik, prestasi banyak, gaji ortu besar
+    ["Tidak Layak", min(nilai[1], prestasi[1], gajiortu[2])],
+
+    // Nilai sangat baik, prestasi sedikit, gaji ortu kecil
+    ["Layak", min(nilai[2], prestasi[0], gajiortu[0])],
+    // Nilai sangat baik, prestasi sedikit, gaji ortu sedang
+    ["Layak", min(nilai[2], prestasi[0], gajiortu[1])],
+    // Nilai sangat baik, prestasi sedikit, gaji ortu besar
+    ["Tidak Layak", min(nilai[2], prestasi[0], gajiortu[2])],
+
+    // Nilai sangat baik, prestasi banyak, gaji ortu kecil
+    ["Layak", min(nilai[2], prestasi[1], gajiortu[0])],
+    // Nilai sangat baik, prestasi banyak, gaji ortu sedang
+    ["Tidak Layak", min(nilai[2], prestasi[1], gajiortu[1])],
+    // Nilai sangat baik, prestasi banyak, gaji ortu besar
+    ["Tidak Layak", min(nilai[2], prestasi[1], gajiortu[2])]
+  ];
+  
+  return arrRules;
+}
+
+function inferensi(arrFuzzy) {
+  var arrLayak = [];
+  var arrTidakLayak = [];
+  
+  for (var i = 0; i < arrFuzzy.length; i++) {
+    if (arrFuzzy[i][0] === "Layak") {
+      arrLayak.push(arrFuzzy[i][1]);
+    } else {
+      arrTidakLayak.push(arrFuzzy[i][1]);
+    }
+  }
+  
+  var maxLayak = Math.max(...arrLayak);
+  var maxTidakLayak = Math.max(...arrTidakLayak);
+  
+  return [maxLayak, maxTidakLayak];
+}
+
+function deffuzyfikasi(arrInferensi) {
+  var left = 0;//Tidak Layak
+  var right = 0;//Layak
+  var result = 0;
+  var mamdani = [0.3,0.6];
+  
+  for (var i = 0; i < mamdani.length; i++) {
+    if (mamdani[i] <= 0.5) {
+      left += mamdani[i] * arrInferensi[1];
+      result += arrInferensi[0];
+    } else if (mamdani[i] > 0.5) {
+      right += mamdani[i] * arrInferensi[0];
+      result += arrInferensi[1];
+    }
+  }
+
+  return (right + left) / result;
+}
+
+function mainfuzzy(nil, pres, gaji) {
+  var score = nilai(nil);
+  var achieve = prestasi(pres);
+  var salary = gajiortu(gaji);
+
+  var arrRules = fuzzyRuleMin(score, achieve, salary);
+  var hasil = inferensi(arrRules);
+  var crisp = deffuzyfikasi(hasil);
+
+  // Membaca hasil crisp
+  if (crisp <=0.5) {
+    return("Tidak Mendapatkan Beasiswa ");
+  } else {
+    return("Mendapatkan Beasiswa ");
+  }
+}
+
+  
+</script>
+</body>
+</html>
+
